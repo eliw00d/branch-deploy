@@ -38095,12 +38095,12 @@ function formatLockReason(reason) {
 // :param firstLineOnly: Whether to keep only the first line of the comment
 // :returns: The trimmed comment body to parse as a command
 function commandBody(body, firstLineOnly) {
-    const trimmed = body.trim();
     if (!firstLineOnly) {
-        return trimmed;
+        return body.trim();
     }
-    const end = trimmed.search(/\r?\n/u);
-    return end === -1 ? trimmed : trimmed.slice(0, end).trim();
+    // Select the line before trimming so a leading blank line cannot promote a later line.
+    const end = body.search(/\r?\n/u);
+    return (end === -1 ? body : body.slice(0, end)).trim();
 }
 
 ;// CONCATENATED MODULE: ./src/functions/lock.ts
@@ -40835,6 +40835,7 @@ async function runDeploymentOperation(request) {
 
 
 
+
 // Constants for the lock file
 const unlock_LOCK_BRANCH_SUFFIX = LOCK_METADATA.lockBranchSuffix;
 const unlock_GLOBAL_LOCK_BRANCH = LOCK_METADATA.globalLockBranch;
@@ -40845,7 +40846,7 @@ const unlock_GLOBAL_LOCK_BRANCH = LOCK_METADATA.globalLockBranch;
 // :returns: An object - EX: {environment: 'staging', global: false}
 function unlock_findEnvironment(context) {
     // Get the body of the comment
-    let body = issueCommentContext(context).payload.comment.body.trim();
+    let body = commandBody(issueCommentContext(context).payload.comment.body, getBooleanActionInput('first_line_only'));
     // remove the --reason <text> from the body if it exists
     if (body.includes('--reason')) {
         debug(`'--reason' found in unlock comment body: ${body} - attempting to remove for environment checks`);

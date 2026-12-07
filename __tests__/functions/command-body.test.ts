@@ -30,6 +30,10 @@ test('returns a single-line body unchanged when firstLineOnly is true', () => {
   assert.strictEqual(commandBody('.lock production', true), '.lock production')
 })
 
+test('does not promote a later line past a leading blank line', () => {
+  assert.strictEqual(commandBody('\n.deploy to production\nfooter', true), '')
+})
+
 test('returns an empty string for an empty body when firstLineOnly is true', () => {
   assert.strictEqual(commandBody('   ', true), '')
 })
